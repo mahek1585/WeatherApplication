@@ -18,7 +18,13 @@ public class App {
         // String cityResponse = weatherService.searchCity("Pune");
         // String cityResponse = weatherService.searchCity("Mumbai");
         System.out.print("Enter city name: ");
-        String city = scanner.nextLine();
+        String city = scanner.nextLine().trim();        
+        
+        if (city.trim().isEmpty()) {
+            System.out.println("City name cannot be empty.");
+            return;
+        }
+
         String cityResponse = weatherService.searchCity(city);
 
         // Step 2: Extract city location
