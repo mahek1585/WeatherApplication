@@ -25,7 +25,15 @@ public class App {
             return;
         }
 
-        String cityResponse = weatherService.searchCity(city);
+        String cityResponse;
+
+        try {
+            cityResponse = weatherService.searchCity(city);
+        } catch (Exception e) {
+            System.out.println("Unable to connect to the server. Please check your internet connection.");
+            System.out.println("Error: " + e.getMessage());
+            return;
+        }
 
         // Step 2: Extract city location
         CityLocation location = weatherService.parseCityLocation(cityResponse);
