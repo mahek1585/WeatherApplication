@@ -59,6 +59,16 @@
                 <version>3.5.4</version>
             </plugin>
 
+            <!-- Run JavaFX Application -->
+            <plugin>
+                <groupId>org.openjfx</groupId>
+                <artifactId>javafx-maven-plugin</artifactId>
+                <version>0.0.8</version>
+                <configuration>
+                    <mainClass>com.weather.view.WeatherApp</mainClass>
+                </configuration>
+            </plugin>
+
         </plugins>
     </build>
 

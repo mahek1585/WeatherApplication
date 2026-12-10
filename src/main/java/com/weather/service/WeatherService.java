@@ -10,6 +10,9 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.weather.model.WeatherData;
 import com.weather.model.CityLocation;
+import com.weather.service.WeatherService;
+import com.weather.model.CityLocation;
+import com.weather.model.WeatherData;
 
 public class WeatherService {
 
