@@ -1,59 +1,98 @@
 .root {
-    -fx-background-color: #eef4ff;
+    -fx-background-color: linear-gradient(to bottom right, #dff3ff, #91c9f5);
     -fx-font-family: "Arial";
 }
 
+#weather-root {
+    -fx-background-color: linear-gradient(to bottom right, #e0f2fe, #93c5fd);
+}
+
 .label {
-    -fx-text-fill: #243b53;
+    -fx-text-fill: #1e3a5f;
     -fx-font-size: 16px;
 }
 
 .label.heading {
-    -fx-font-size: 28px;
+    -fx-font-size: 30px;
     -fx-font-weight: bold;
-    -fx-text-fill: #1d4ed8;
+    -fx-text-fill: #075985;
 }
 
 .button {
-    -fx-background-color: #2563eb;
+    -fx-background-color: #0284c7;
     -fx-text-fill: white;
     -fx-font-size: 14px;
     -fx-font-weight: bold;
-    -fx-padding: 10px 25px;
-    -fx-background-radius: 8px;
+    -fx-padding: 11px 30px;
+    -fx-background-radius: 20px;
     -fx-cursor: hand;
 }
 
 .button:hover {
-    -fx-background-color: #1d4ed8;
+    -fx-background-color: #0369a1;
 }
 
 .text-field {
     -fx-font-size: 14px;
-    -fx-padding: 10px;
-    -fx-background-radius: 8px;
+    -fx-padding: 12px;
+    -fx-background-radius: 20px;
+    -fx-border-radius: 20px;
+    -fx-border-color: #bae6fd;
+    -fx-border-width: 1px;
+    -fx-background-color: white;
 }
 
 .weather-card {
-    -fx-background-color: white;
+    -fx-background-color: rgba(255, 255, 255, 0.92);
     -fx-padding: 22px;
-    -fx-background-radius: 15px;
-    -fx-border-radius: 15px;
-    -fx-border-color: #dbeafe;
+    -fx-background-radius: 18px;
+    -fx-border-radius: 18px;
+    -fx-border-color: #bfdbfe;
     -fx-border-width: 1px;
     -fx-pref-width: 180px;
     -fx-pref-height: 100px;
     -fx-alignment: center;
-    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.08), 10, 0, 0, 3);
+    -fx-effect: dropshadow(gaussian, rgba(30, 64, 100, 0.15), 12, 0, 0, 4);
 }
 
 .weather-value {
     -fx-font-size: 22px;
     -fx-font-weight: bold;
-    -fx-text-fill: #2563eb;
+    -fx-text-fill: #0284c7;
     -fx-wrap-text: true;
 }
 
-#weather-root {
-    -fx-background-color: #eef4ff;
+
+.city-name {
+    -fx-font-size: 25px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #075985;
+}
+
+.main-temperature {
+    -fx-font-size: 48px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #0369a1;
+}
+
+.main-condition {
+    -fx-font-size: 21px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #0c4a6e;
+}
+
+.card-title {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #64748b;
+}
+
+.info-text {
+    -fx-font-size: 14px;
+    -fx-text-fill: #475569;
+}
+
+.message {
+    -fx-font-size: 14px;
+    -fx-text-fill: #dc2626;
 }

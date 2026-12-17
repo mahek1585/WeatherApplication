@@ -1,3 +1,4 @@
+
 package com.weather.view;
 
 import com.weather.model.CityLocation;
@@ -9,11 +10,12 @@ import javafx.stage.Stage;
 import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
+import javafx.scene.control.Button;
 import javafx.scene.layout.VBox;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.GridPane;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.control.Button;
-import javafx.scene.layout.GridPane;
 import javafx.concurrent.Task;
 
 public class WeatherApp extends Application {
@@ -23,64 +25,72 @@ public class WeatherApp extends Application {
 
         WeatherService weatherService = new WeatherService();
 
-        
-        // Weather Information Labels
-        Label cityLabel = new Label("City: ");
-        Label messageLabel = new Label();
-        Label temperatureLabel = new Label("-- °C");
+        Label heading = new Label("WEATHER DASHBOARD");
+        heading.getStyleClass().add("heading");
+
+        Label subtitle = new Label("Check live weather of any city");
+
+        TextField cityInput = new TextField();
+        cityInput.setPromptText("Enter city name");
+        cityInput.setPrefWidth(300);
+
+        Button searchButton = new Button("Search");
+
+        HBox searchBox = new HBox(12, cityInput, searchButton);
+        searchBox.setAlignment(Pos.CENTER);
+
+        Label cityLabel = new Label("Search a city to get started");
+        cityLabel.getStyleClass().add("city-name");
+
+        Label temperatureLabel = new Label("--°C");
+        temperatureLabel.getStyleClass().add("main-temperature");
+
         Label conditionLabel = new Label("🌤️ --");
+        conditionLabel.getStyleClass().add("main-condition");
+
         Label humidityLabel = new Label("-- %");
         Label windSpeedLabel = new Label("-- km/h");
 
-        temperatureLabel.getStyleClass().add("weather-value");
-        conditionLabel.getStyleClass().add("weather-value");
         humidityLabel.getStyleClass().add("weather-value");
         windSpeedLabel.getStyleClass().add("weather-value");
 
-        // Weather Cards Layout
-        GridPane weatherGrid = new GridPane();
+        Label feelsLabel = new Label("Live weather information");
+        feelsLabel.getStyleClass().add("info-text");
 
-        weatherGrid.setHgap(20);
-        weatherGrid.setVgap(20);
+        VBox temperatureCard = createCard("🌡️ TEMPERATURE", temperatureLabel);
+        VBox conditionCard = createCard("🌤️ CONDITION", conditionLabel);
+        VBox humidityCard = createCard("💧 HUMIDITY", humidityLabel);
+        VBox windCard = createCard("💨 WIND SPEED", windSpeedLabel);
+
+        GridPane weatherGrid = new GridPane();
+        weatherGrid.setHgap(18);
+        weatherGrid.setVgap(18);
         weatherGrid.setAlignment(Pos.CENTER);
 
-        // Weather Cards
-        VBox temperatureCard = new VBox(8, new Label("Temperature :"), temperatureLabel);
-        VBox conditionCard = new VBox(8, new Label("Condition :"), conditionLabel);
-        VBox humidityCard = new VBox(8, new Label("Humidity :"), humidityLabel);
-        VBox windCard = new VBox(8, new Label("Wind Speed :"), windSpeedLabel);
-
-        // Add Cards to GridPane
         weatherGrid.add(temperatureCard, 0, 0);
         weatherGrid.add(conditionCard, 1, 0);
         weatherGrid.add(humidityCard, 0, 1);
         weatherGrid.add(windCard, 1, 1);
 
-        temperatureCard.getStyleClass().add("weather-card");
-        conditionCard.getStyleClass().add("weather-card");
-        humidityCard.getStyleClass().add("weather-card");
-        windCard.getStyleClass().add("weather-card");
-       
-        // Heading
-        Label heading = new Label("Weather Application");
-        heading.getStyleClass().add("heading");
+        Label messageLabel = new Label();
+        messageLabel.getStyleClass().add("message");
 
-        // City Input
-        TextField cityInput = new TextField();
-        cityInput.setPromptText("Enter City Name");
-
-          //Main Layout
-        VBox root = new VBox(20);
+        VBox root = new VBox(
+                18,
+                heading,
+                subtitle,
+                searchBox,
+                cityLabel,
+                feelsLabel,
+                weatherGrid,
+                messageLabel
+        );
 
         root.setId("weather-root");
-
         root.setAlignment(Pos.CENTER);
-        root.setPadding(new Insets(30));
+        root.setPadding(new Insets(35));
 
-        // Search BUtton
-        Button searchbutton = new Button("Search");
-
-        searchbutton.setOnAction(event -> {
+        searchButton.setOnAction(event -> {
 
             String city = cityInput.getText().trim();
             messageLabel.setText("");
@@ -89,18 +99,17 @@ public class WeatherApp extends Application {
                 messageLabel.setText("Please enter a city name!");
                 return;
             }
+
             messageLabel.setText("Loading weather...");
-            searchbutton.setDisable(true);
+            searchButton.setDisable(true);
 
             Task<WeatherData> weatherTask = new Task<>() {
 
                 @Override
                 protected WeatherData call() throws Exception {
 
-                    // Step 1: Search City
                     String cityResponse = weatherService.searchCity(city);
 
-                    // Step 2: Get City Coordinates
                     CityLocation location =
                             weatherService.parseCityLocation(cityResponse);
 
@@ -108,13 +117,11 @@ public class WeatherApp extends Application {
                         return null;
                     }
 
-                    // Step 3: Fetch Weather
                     String weatherResponse = weatherService.getWeather(
                             location.getLatitude(),
                             location.getLongitude()
                     );
 
-                    // Step 4: Parse Weather Data
                     WeatherData weather =
                             weatherService.parseWeather(weatherResponse);
 
@@ -124,94 +131,94 @@ public class WeatherApp extends Application {
                 }
             };
 
-            // Task Success
             weatherTask.setOnSucceeded(e -> {
 
                 WeatherData weather = weatherTask.getValue();
 
                 if (weather == null) {
                     messageLabel.setText("City not found! Please try again.");
-                    searchbutton.setDisable(false);
+                    searchButton.setDisable(false);
                     return;
                 }
 
-                cityLabel.setText("City: " + weather.getCity());
-                temperatureLabel.setText(weather.getTemperature() + " °C");
                 String condition = weather.getCondition();
+
+                cityLabel.setText("📍 " + weather.getCity());
+                temperatureLabel.setText(weather.getTemperature() + " °C");
 
                 if (condition.equals("Clear Sky")) {
                     conditionLabel.setText("☀️ " + condition);
+                    root.setStyle("-fx-background-color: linear-gradient(to bottom right, #fef3c7, #bae6fd);");
                 } else if (condition.equals("Cloudy")) {
                     conditionLabel.setText("☁️ " + condition);
+                    root.setStyle("-fx-background-color: linear-gradient(to bottom right, #cbd5e1, #e0f2fe);");
                 } else if (condition.equals("Foggy")) {
                     conditionLabel.setText("🌫️ " + condition);
+                    root.setStyle("-fx-background-color: linear-gradient(to bottom right, #e2e8f0, #cbd5e1);");
                 } else if (condition.equals("Rainy") || condition.equals("Rain Showers")) {
                     conditionLabel.setText("🌧️ " + condition);
+                    root.setStyle("-fx-background-color: linear-gradient(to bottom right, #bfdbfe, #64748b);");
                 } else if (condition.equals("Snowy")) {
                     conditionLabel.setText("❄️ " + condition);
+                    root.setStyle("-fx-background-color: linear-gradient(to bottom right, #f0f9ff, #bae6fd);");
                 } else if (condition.equals("Thunderstorm")) {
                     conditionLabel.setText("⛈️ " + condition);
+                    root.setStyle("-fx-background-color: linear-gradient(to bottom right, #94a3b8, #475569);");
                 } else {
                     conditionLabel.setText("🌤️ " + condition);
                 }
 
-               if (condition.equals("Clear Sky")) {
-                    root.setStyle("-fx-background-color: #fff7d6;");
-                } else if (condition.equals("Cloudy")) {
-                    root.setStyle("-fx-background-color: #e2e8f0;");
-                } else if (condition.equals("Rainy") || condition.equals("Rain Showers")) {
-                    root.setStyle("-fx-background-color: #dbeafe;");
-                } else if (condition.equals("Snowy")) {
-                    root.setStyle("-fx-background-color: #eff6ff;");
-                } else if (condition.equals("Thunderstorm")) {
-                    root.setStyle("-fx-background-color: #cbd5e1;");
-                } else {
-                    root.setStyle("-fx-background-color: #eef4ff;");
-                }       
-                  humidityLabel.setText(weather.getHumidity() + " %");
+                humidityLabel.setText(weather.getHumidity() + " %");
                 windSpeedLabel.setText(weather.getWindSpeed() + " km/h");
 
+                feelsLabel.setText("Current weather conditions");
                 messageLabel.setText("");
-                searchbutton.setDisable(false);
+
+                searchButton.setDisable(false);
             });
 
-            // Task Failure
             weatherTask.setOnFailed(e -> {
+                Throwable exception = weatherTask.getException();
+
+                if (exception != null) {
+                    exception.printStackTrace();
+                }
+
                 messageLabel.setText(
-                    "Unable to fetch weather data. Please try again."
+                        "Unable to fetch weather data. Please try again."
                 );
 
-                searchbutton.setDisable(false);
+                searchButton.setDisable(false);
             });
 
-            // Start Background Thread
             Thread thread = new Thread(weatherTask);
             thread.setDaemon(true);
             thread.start();
-
         });
 
-      
-
-        root.getChildren().addAll(
-            heading,
-            cityInput,
-            searchbutton,
-            cityLabel,
-            weatherGrid,
-            messageLabel
-        );
-
-        //Scene
-        Scene scene = new Scene(root,650,550);
+        Scene scene = new Scene(root, 750, 650);
 
         scene.getStylesheets().add(
                 getClass().getResource("/styles.css").toExternalForm()
         );
 
-        stage.setTitle("Weather Application");
+        stage.setTitle("Weather Dashboard");
         stage.setScene(scene);
+        stage.setMinWidth(700);
+        stage.setMinHeight(600);
         stage.show();
+    }
+
+    private VBox createCard(String title, Label value) {
+
+        Label cardTitle = new Label(title);
+        cardTitle.getStyleClass().add("card-title");
+
+        VBox card = new VBox(15, cardTitle, value);
+        card.getStyleClass().add("weather-card");
+        card.setAlignment(Pos.CENTER);
+
+        return card;
     }
 
     public static void main(String[] args) {

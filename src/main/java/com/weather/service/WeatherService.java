@@ -10,9 +10,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.weather.model.WeatherData;
 import com.weather.model.CityLocation;
-import com.weather.service.WeatherService;
-import com.weather.model.CityLocation;
-import com.weather.model.WeatherData;
+
 
 public class WeatherService {
 
@@ -22,25 +20,29 @@ public class WeatherService {
         httpClient = HttpClient.newHttpClient();
     }
 
-    public String searchCity(String city) throws IOException,InterruptedException {
+    
+    public String searchCity(String city) throws IOException, InterruptedException {
 
-        String encodedCity = URLEncoder.encode(city,StandardCharsets.UTF_8);
+        String encodedCity = URLEncoder.encode(city, StandardCharsets.UTF_8);
 
         String url = "https://geocoding-api.open-meteo.com/v1/search?name="
-            + encodedCity + "&count=1";
+                + encodedCity + "&count=1";
 
-        
-         HttpRequest request = HttpRequest.newBuilder()
-            .uri(URI.create(url))
-            .GET()
-            .build();
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(url))
+                .GET()
+                .build();
 
         HttpResponse<String> response = httpClient.send(
                 request,
                 HttpResponse.BodyHandlers.ofString()
         );
 
-        return response.body();    
+        if (response.statusCode() != 200) {
+            throw new IOException("Weather API failed: " + response.statusCode());
+        }
+
+        return response.body();
     }
 
     public CityLocation  parseCityLocation(String json) throws IOException{
@@ -81,7 +83,10 @@ public class WeatherService {
                 .GET()
                 .build();
                 
-        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());        
+        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+        if (response.statusCode() != 200) {
+    throw new IOException("Weather API failed: " + response.statusCode());
+}        
 
         return response.body();
     }
