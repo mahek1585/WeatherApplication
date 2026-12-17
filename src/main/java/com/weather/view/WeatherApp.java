@@ -28,7 +28,7 @@ public class WeatherApp extends Application {
         Label cityLabel = new Label("City: ");
         Label messageLabel = new Label();
         Label temperatureLabel = new Label("-- °C");
-        Label conditionLabel = new Label("--");
+        Label conditionLabel = new Label("🌤️ --");
         Label humidityLabel = new Label("-- %");
         Label windSpeedLabel = new Label("-- km/h");
 
@@ -68,6 +68,14 @@ public class WeatherApp extends Application {
         // City Input
         TextField cityInput = new TextField();
         cityInput.setPromptText("Enter City Name");
+
+          //Main Layout
+        VBox root = new VBox(20);
+
+        root.setId("weather-root");
+
+        root.setAlignment(Pos.CENTER);
+        root.setPadding(new Insets(30));
 
         // Search BUtton
         Button searchbutton = new Button("Search");
@@ -129,8 +137,38 @@ public class WeatherApp extends Application {
 
                 cityLabel.setText("City: " + weather.getCity());
                 temperatureLabel.setText(weather.getTemperature() + " °C");
-                conditionLabel.setText(weather.getCondition());
-                humidityLabel.setText(weather.getHumidity() + " %");
+                String condition = weather.getCondition();
+
+                if (condition.equals("Clear Sky")) {
+                    conditionLabel.setText("☀️ " + condition);
+                } else if (condition.equals("Cloudy")) {
+                    conditionLabel.setText("☁️ " + condition);
+                } else if (condition.equals("Foggy")) {
+                    conditionLabel.setText("🌫️ " + condition);
+                } else if (condition.equals("Rainy") || condition.equals("Rain Showers")) {
+                    conditionLabel.setText("🌧️ " + condition);
+                } else if (condition.equals("Snowy")) {
+                    conditionLabel.setText("❄️ " + condition);
+                } else if (condition.equals("Thunderstorm")) {
+                    conditionLabel.setText("⛈️ " + condition);
+                } else {
+                    conditionLabel.setText("🌤️ " + condition);
+                }
+
+               if (condition.equals("Clear Sky")) {
+                    root.setStyle("-fx-background-color: #fff7d6;");
+                } else if (condition.equals("Cloudy")) {
+                    root.setStyle("-fx-background-color: #e2e8f0;");
+                } else if (condition.equals("Rainy") || condition.equals("Rain Showers")) {
+                    root.setStyle("-fx-background-color: #dbeafe;");
+                } else if (condition.equals("Snowy")) {
+                    root.setStyle("-fx-background-color: #eff6ff;");
+                } else if (condition.equals("Thunderstorm")) {
+                    root.setStyle("-fx-background-color: #cbd5e1;");
+                } else {
+                    root.setStyle("-fx-background-color: #eef4ff;");
+                }       
+                  humidityLabel.setText(weather.getHumidity() + " %");
                 windSpeedLabel.setText(weather.getWindSpeed() + " km/h");
 
                 messageLabel.setText("");
@@ -153,10 +191,7 @@ public class WeatherApp extends Application {
 
         });
 
-        //Main Layout
-        VBox root = new VBox(20);
-        root.setAlignment(Pos.CENTER);
-        root.setPadding(new Insets(30));
+      
 
         root.getChildren().addAll(
             heading,

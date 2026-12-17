@@ -51,4 +51,9 @@
     -fx-font-size: 22px;
     -fx-font-weight: bold;
     -fx-text-fill: #2563eb;
+    -fx-wrap-text: true;
+}
+
+#weather-root {
+    -fx-background-color: #eef4ff;
 }
