@@ -1,0 +1,54 @@
+.root {
+    -fx-background-color: #eef4ff;
+    -fx-font-family: "Arial";
+}
+
+.label {
+    -fx-text-fill: #243b53;
+    -fx-font-size: 16px;
+}
+
+.label.heading {
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1d4ed8;
+}
+
+.button {
+    -fx-background-color: #2563eb;
+    -fx-text-fill: white;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-padding: 10px 25px;
+    -fx-background-radius: 8px;
+    -fx-cursor: hand;
+}
+
+.button:hover {
+    -fx-background-color: #1d4ed8;
+}
+
+.text-field {
+    -fx-font-size: 14px;
+    -fx-padding: 10px;
+    -fx-background-radius: 8px;
+}
+
+.weather-card {
+    -fx-background-color: white;
+    -fx-padding: 22px;
+    -fx-background-radius: 15px;
+    -fx-border-radius: 15px;
+    -fx-border-color: #dbeafe;
+    -fx-border-width: 1px;
+    -fx-pref-width: 180px;
+    -fx-pref-height: 100px;
+    -fx-alignment: center;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.08), 10, 0, 0, 3);
+}
+
+.weather-value {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2563eb;
+}

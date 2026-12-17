@@ -13,6 +13,8 @@ import javafx.scene.layout.VBox;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
+import javafx.scene.layout.GridPane;
+import javafx.concurrent.Task;
 
 public class WeatherApp extends Application {
 
@@ -21,8 +23,47 @@ public class WeatherApp extends Application {
 
         WeatherService weatherService = new WeatherService();
 
+        
+        // Weather Information Labels
+        Label cityLabel = new Label("City: ");
+        Label messageLabel = new Label();
+        Label temperatureLabel = new Label("-- °C");
+        Label conditionLabel = new Label("--");
+        Label humidityLabel = new Label("-- %");
+        Label windSpeedLabel = new Label("-- km/h");
+
+        temperatureLabel.getStyleClass().add("weather-value");
+        conditionLabel.getStyleClass().add("weather-value");
+        humidityLabel.getStyleClass().add("weather-value");
+        windSpeedLabel.getStyleClass().add("weather-value");
+
+        // Weather Cards Layout
+        GridPane weatherGrid = new GridPane();
+
+        weatherGrid.setHgap(20);
+        weatherGrid.setVgap(20);
+        weatherGrid.setAlignment(Pos.CENTER);
+
+        // Weather Cards
+        VBox temperatureCard = new VBox(8, new Label("Temperature :"), temperatureLabel);
+        VBox conditionCard = new VBox(8, new Label("Condition :"), conditionLabel);
+        VBox humidityCard = new VBox(8, new Label("Humidity :"), humidityLabel);
+        VBox windCard = new VBox(8, new Label("Wind Speed :"), windSpeedLabel);
+
+        // Add Cards to GridPane
+        weatherGrid.add(temperatureCard, 0, 0);
+        weatherGrid.add(conditionCard, 1, 0);
+        weatherGrid.add(humidityCard, 0, 1);
+        weatherGrid.add(windCard, 1, 1);
+
+        temperatureCard.getStyleClass().add("weather-card");
+        conditionCard.getStyleClass().add("weather-card");
+        humidityCard.getStyleClass().add("weather-card");
+        windCard.getStyleClass().add("weather-card");
+       
         // Heading
-        Label heading = new Label("Weather Aplication");
+        Label heading = new Label("Weather Application");
+        heading.getStyleClass().add("heading");
 
         // City Input
         TextField cityInput = new TextField();
@@ -34,44 +75,82 @@ public class WeatherApp extends Application {
         searchbutton.setOnAction(event -> {
 
             String city = cityInput.getText().trim();
+            messageLabel.setText("");
 
-            if(city.isEmpty()){
-                System.out.println("Please Enter a City Name");
+            if (city.isEmpty()) {
+                messageLabel.setText("Please enter a city name!");
                 return;
             }
-            try{
-                // Step 1 : Search City
-                String cityResponse = weatherService.searchCity( city);
-                // Step 2: Get city coordinates
-                CityLocation location =
-                        weatherService.parseCityLocation(cityResponse);
+            messageLabel.setText("Loading weather...");
+            searchbutton.setDisable(true);
 
-                if (location == null) {
-                    System.out.println("City not found!");
+            Task<WeatherData> weatherTask = new Task<>() {
+
+                @Override
+                protected WeatherData call() throws Exception {
+
+                    // Step 1: Search City
+                    String cityResponse = weatherService.searchCity(city);
+
+                    // Step 2: Get City Coordinates
+                    CityLocation location =
+                            weatherService.parseCityLocation(cityResponse);
+
+                    if (location == null) {
+                        return null;
+                    }
+
+                    // Step 3: Fetch Weather
+                    String weatherResponse = weatherService.getWeather(
+                            location.getLatitude(),
+                            location.getLongitude()
+                    );
+
+                    // Step 4: Parse Weather Data
+                    WeatherData weather =
+                            weatherService.parseWeather(weatherResponse);
+
+                    weather.setCity(location.getCity());
+
+                    return weather;
+                }
+            };
+
+            // Task Success
+            weatherTask.setOnSucceeded(e -> {
+
+                WeatherData weather = weatherTask.getValue();
+
+                if (weather == null) {
+                    messageLabel.setText("City not found! Please try again.");
+                    searchbutton.setDisable(false);
                     return;
                 }
 
-                // Step 3: Fetch weather
-                String weatherResponse = weatherService.getWeather(
-                        location.getLatitude(),
-                        location.getLongitude()
+                cityLabel.setText("City: " + weather.getCity());
+                temperatureLabel.setText(weather.getTemperature() + " °C");
+                conditionLabel.setText(weather.getCondition());
+                humidityLabel.setText(weather.getHumidity() + " %");
+                windSpeedLabel.setText(weather.getWindSpeed() + " km/h");
+
+                messageLabel.setText("");
+                searchbutton.setDisable(false);
+            });
+
+            // Task Failure
+            weatherTask.setOnFailed(e -> {
+                messageLabel.setText(
+                    "Unable to fetch weather data. Please try again."
                 );
 
-                // Step 4: Parse weather data
-                WeatherData weather =
-                        weatherService.parseWeather(weatherResponse);
+                searchbutton.setDisable(false);
+            });
 
-                // Step 5: Display result in terminal
-                System.out.println("City: " + location.getCity());
-                System.out.println("Temperature: " + weather.getTemperature());
-                System.out.println("Condition: " + weather.getCondition());
-                System.out.println("Humidity: " + weather.getHumidity());
-                System.out.println("Wind Speed: " + weather.getWindSpeed());
+            // Start Background Thread
+            Thread thread = new Thread(weatherTask);
+            thread.setDaemon(true);
+            thread.start();
 
-            } catch (Exception e) {
-                System.out.println("Unable to fetch weather data.");
-                System.out.println("Error: " + e.getMessage());
-            }
         });
 
         //Main Layout
@@ -79,10 +158,21 @@ public class WeatherApp extends Application {
         root.setAlignment(Pos.CENTER);
         root.setPadding(new Insets(30));
 
-        root.getChildren().addAll(heading, cityInput, searchbutton);
+        root.getChildren().addAll(
+            heading,
+            cityInput,
+            searchbutton,
+            cityLabel,
+            weatherGrid,
+            messageLabel
+        );
 
         //Scene
-        Scene scene = new Scene(root,500,350);
+        Scene scene = new Scene(root,650,550);
+
+        scene.getStylesheets().add(
+                getClass().getResource("/styles.css").toExternalForm()
+        );
 
         stage.setTitle("Weather Application");
         stage.setScene(scene);
