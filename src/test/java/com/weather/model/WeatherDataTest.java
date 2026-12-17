@@ -17,6 +17,7 @@ public class WeatherDataTest {
         assertEquals(12.5, weather.getWindSpeed());
     }
 
+    @Test
     void testWeatherDataSetters() {
         WeatherData weather = new WeatherData();
 

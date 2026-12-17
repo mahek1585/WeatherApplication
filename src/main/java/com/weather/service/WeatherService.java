@@ -118,7 +118,7 @@ public class WeatherService {
 
         if (code == 0) {
             return "Clear Sky";
-        } else if (code == 1 || code == 2 || code == 3) {
+        } else if (code >= 1 && code <= 3) {
             return "Cloudy";
         } else if (code == 45 || code == 48) {
             return "Foggy";
@@ -128,7 +128,9 @@ public class WeatherService {
             return "Snowy";
         } else if (code >= 80 && code <= 82) {
             return "Rain Showers";
-        } else if (code >= 95) {
+        } else if (code == 85 || code == 86) {
+            return "Snowy";
+        } else if (code == 95 || code == 96 || code == 99) {
             return "Thunderstorm";
         }
 
